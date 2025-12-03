@@ -1,0 +1,81 @@
+openapi: 3.0.3
+info:
+  title: Recruitment Test API
+  description: |
+    API para la prueba técnica de candidatos - Indigitall
+  version: 1.0.0
+  contact:
+    email: info@indigitall.com
+
+servers:
+  - url: http://localhost:3000
+    description: Servidor de desarrollo local
+
+tags:
+  - name: health
+    description: Estado del servicio
+  - name: candidates
+    description: Endpoints para gestión de candidatos
+
+paths:
+  /health:
+    get:
+      summary: Health check del servicio
+      tags:
+        - health
+      responses:
+        '200':
+          description: Servicio funcionando correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  timestamp:
+                    type: string
+                    format: date-time
+# TODO: Descomentar y completar los endpoints GET y POST
+# - Agrega: summary, tags, operationId, x-eov-operation-handler, responses, etc.
+# - Para POST: agrega también requestBody
+  # /candidates:
+    # get:
+
+    # post:
+
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: Error message
+
+    Candidate:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        score:
+          type: integer
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
