@@ -37,14 +37,139 @@ paths:
                   timestamp:
                     type: string
                     format: date-time
-# TODO: Descomentar y completar los endpoints GET y POST
-# - Agrega: summary, tags, operationId, x-eov-operation-handler, responses, etc.
-# - Para POST: agrega también requestBody
-  # /candidates:
-    # get:
+  
+  /candidates:
+    get:
+      summary: Obtener todos los candidatos
+      tags:
+        - candidates
+      operationId: getAllCandidates
+      x-eov-operation-handler: candidateController.getAllCandidates
+      responses:
+        '200':
+          description: Lista de candidatos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Candidate'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    
+    post:
+      summary: Crear un nuevo candidato
+      tags:
+        - candidates
+      operationId: createCandidate
+      x-eov-operation-handler: candidateController.createCandidate
+      requestBody:
+        description: Datos del nuevo candidato
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Nombre completo del candidato.
+                  example: Juan Pérez
+                email:
+                  type: string
+                  format: email
+                  description: Correo electrónico del candidato (único).
+                  example: juan.perez@test.com
+                score:
+                  type: integer
+                  description: Puntuación de la prueba técnica (0-100).
+                  example: 85
+              required:
+                - name
+                - email
+      responses:
+        '201':
+          description: Candidato creado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Candidate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
 
-    # post:
-
+  /candidates/{email}: # RUTAS PARA PATCH /candidates/{email} (AGREGADO)
+    patch:
+      summary: Actualizar la puntuación de un candidato
+      tags:
+        - candidates
+      operationId: updateCandidateScore
+      x-eov-operation-handler: candidateController.updateCandidateScore
+      parameters:
+        - in: path
+          name: email
+          schema:
+            type: string
+            format: email
+          required: true
+          description: Correo electrónico del candidato a actualizar.
+      requestBody:
+        description: Nueva puntuación
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                score:
+                  type: integer
+                  description: Nueva puntuación de la prueba técnica (0-100).
+                  example: 100
+              required:
+                - score
+      responses:
+        '200':
+          description: Puntuación actualizada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Candidate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  
+  /candidates/search:
+    get:
+      summary: Buscar candidatos por nombre o email
+      tags:
+        - candidates
+      operationId: searchCandidates
+      x-eov-operation-handler: candidateController.searchCandidates
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+            description: Texto libre para buscar en nombre o email.
+          required: true
+      responses:
+        '200':
+          description: Lista de candidatos que coinciden con la búsqueda
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Candidate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+          
 components:
   schemas:
     ErrorResponse:
@@ -76,6 +201,30 @@ components:
         created_at:
           type: string
           format: date-time
+          description: Fecha de creación del registro.
         updated_at:
           type: string
           format: date-time
+          description: Fecha de última actualización.
+
+  responses:
+    NotFound:
+      description: Recurso no encontrado.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+            
+    BadRequest:
+      description: Solicitud inválida (ej. dato faltante, formato incorrecto, o email duplicado).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    ServerError:
+      description: Error interno del servidor.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'

@@ -8,6 +8,8 @@ import config from '../config/config.js';
 import logger from '../utils/logger.js';
 import sequelize from '../common/db.js';
 
+import CandidateController from './controllers/candidateController.js';
+
 // Para obtener __dirname en ES modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -46,8 +48,9 @@ try {
 //
 // import UserController from './controllers/userController.js';
 //
-// app.get('/users', UserController.getAllUsers);
-// app.post('/users', UserController.createUser);
+app.get('/candidates', CandidateController.getAllCandidates);
+app.post('/candidates', CandidateController.createCandidate);
+app.get('/candidates/search', CandidateController.searchCandidates);
 // app.get('/products/:id', ProductController.getById);
 // app.delete('/products/:id', ProductController.delete);
 //
